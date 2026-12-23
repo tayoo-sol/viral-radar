@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viral Radar — What's exploding right now</title>
+<meta name="description" content="Live radar of what's going viral: X trends Indonesia & worldwide, TikTok FYP, Google Trends, Shopee viral products, YouTube. Powered by Mindcase API.">
+<meta property="og:title" content="Viral Radar — What's exploding right now">
+<meta property="og:description" content="X, TikTok, Google, Shopee, YouTube viral feed in one radar.">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#05070f;color:#e8ecff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;max-width:1100px;margin:auto}
+header{text-align:center;padding:28px 0 8px}
+.radar{width:110px;height:110px;margin:auto;border-radius:50%;border:2px solid #1de9b6;position:relative;overflow:hidden;background:radial-gradient(circle,#0a2a22 0 30%,transparent 31%),repeating-radial-gradient(circle,transparent 0 17px,#123a30 18px 19px)}
+.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(29,233,182,.55),transparent 70deg);animation:spin 3.5s linear infinite}
+.radar:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#1de9b6;box-shadow:0 0 14px #1de9b6}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:2.2rem;letter-spacing:.5px;margin-top:14px}h1 span{color:#1de9b6;text-shadow:0 0 18px #1de9b688}
+.sub{color:#9aa7d0;margin-top:6px}.upd{color:#5f6d99;font-size:.85rem;margin-top:8px}
+.share{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap}
+.share a{background:#101736;border:1px solid #26306b;color:#e8ecff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+.share a:hover{border-color:#1de9b6}
+h2{margin:30px 0 12px;font-size:1.25rem}h2 .dot{color:#1de9b6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:#0b1024;border:1px solid #1c2450;border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:block;transition:.15s}
+.card:hover{border-color:#1de9b6;transform:translateY(-2px)}
+.rank{color:#1de9b6;font-weight:800;font-size:.8rem}.t{font-weight:700;margin:4px 0;word-break:break-word}
+.m{color:#9aa7d0;font-size:.85rem}.card img{width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:8px;background:#101736}
+.price{color:#ffd54f;font-weight:800}.chip{display:inline-block;background:#101736;border:1px solid #26306b;border-radius:999px;padding:3px 10px;margin:3px 3px 0 0;font-size:.82rem;color:#c6d0ff}
+footer{text-align:center;color:#5f6d99;padding:34px 0 14px;font-size:.9rem}footer a{color:#1de9b6}
+</style></head><body>
+<header><div class="radar"></div>
+<h1>VIRAL <span>RADAR</span></h1>
+<p class="sub">What's exploding right now — X, TikTok, Google, Shopee &amp; YouTube in one feed.</p>
+<p class="upd" id="upd">Loading radar…</p>
+<div class="share">
+<a id="shX" target="_blank" rel="noopener">Share on X</a>
+<a id="shWA" target="_blank" rel="noopener">Share on WhatsApp</a>
+<a id="shTG" target="_blank" rel="noopener">Share on Telegram</a>
+</div></header>
+<main id="app"></main>
+<footer>Built for the Mindcase <b>Break the Feed</b> hackathon · Powered by <a href="https://mindcase.co" target="_blank" rel="noopener">Mindcase API</a></footer>
+<script>
+const fmt=n=>n==null?"":Intl.NumberFormat("en",{notation:"compact"}).format(n);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=location.href, txt=encodeURIComponent("Viral Radar — what's exploding right now on X, TikTok, Google, Shopee & YouTube:");
+shX.href="https://twitter.com/intent/tweet?text="+txt+"&url="+encodeURIComponent(url);
+shWA.href="https://wa.me/?text="+txt+"%20"+encodeURIComponent(url);
+shTG.href="https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+txt;
+function section(title,cards){return cards?`<h2><span class="dot">●</span> ${title}</h2><div class="grid">${cards}</div>`:""}
+fetch("data.json?t="+Date.now()).then(r=>r.json()).then(d=>{
+ const s=d.sections||{};
+ upd.textContent="Last radar sweep: "+new Date(d.updatedAt).toLocaleString();
+ const trend=a=>(a||[]).map(x=>`<a class="card" target="_blank" rel="noopener" href="${esc(x.trendUrl)}"><div class="rank">#${x.rank} · ${esc(x.location)}</div><div class="t">${esc(x.trend)}</div><div class="m">${x.isHashtag?"Hashtag":"Topic"} trending now →</div></a>`).join("");
+ const tiktok=(s.tiktok||[]).map(x=>`<a class="card" target="_blank" rel="noopener" href="${esc(x.postUrl)}">${x.thumbnail?`<img loading="lazy" src="${esc(x.thumbnail)}" alt="">`:""}<div class="t">${esc((x.caption||"").slice(0,90))}</div><div class="m">▶ ${fmt(x.views)} views · ♥ ${fmt(x.likes)} · @${esc(x.author?.username||x.author||"")}</div></a>`).join("");
+ const google=(s.google_trends||[]).map(x=>`<a class="card" target="_blank" rel="noopener" href="${esc(x.trendsUrl)}"><div class="rank">GOOGLE TRENDS · ID</div><div class="t">"${esc(x.keyword)}" searches</div><div>${(x.relatedQueries?.top||[]).slice(0,5).map(q=>`<span class="chip">${esc(q.query)} · ${esc(q.formattedValue||q.value)}</span>`).join("")}</div></a>`).join("");
+ const shopee=(s.shopee||[]).map(x=>`<a class="card" target="_blank" rel="noopener" href="${esc(x.productUrl)}">${x.image?`<img loading="lazy" src="${esc(x.image)}" alt="">`:""}<div class="t">${esc((x.title||"").slice(0,80))}</div><div class="price">Rp${fmt(x.price)}${x.discountPercent?` <span class="m">-${x.discountPercent}%</span>`:""}</div><div class="m">★ ${x.rating??"-"} (${fmt(x.ratingsCount)}) · ${esc(x.shopName||"")}</div></a>`).join("");
+ const yt=(s.youtube||[]).map(x=>`<a class="card" target="_blank" rel="noopener" href="${esc(x.videoUrl)}">${x.thumbnail?`<img loading="lazy" src="${esc(x.thumbnail)}" alt="">`:""}<div class="t">${esc((x.title||"").slice(0,90))}</div><div class="m">▶ ${fmt(x.views)} views · ${esc(x.channel||"")}</div></a>`).join("");
+ app.innerHTML=
+  section("X Trends — Indonesia 🇮🇩",trend(s.x_indonesia))+
+  section("TikTok FYP — going viral",tiktok)+
+  section("Google Trends — Indonesia",google)+
+  section("Shopee — viral products",shopee)+
+  section("YouTube — viral in Indonesia",yt)+
+  section("X Trends — Worldwide 🌍",trend(s.x_worldwide));
+}).catch(e=>{upd.textContent="Radar offline — try refreshing."});
+</script></body></html>
